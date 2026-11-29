@@ -1,12 +1,12 @@
 {
-    "versionCode":  73279,
-    "versionName":  "2.16.1",
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.16.1/ETHITH-Messenger.apk",
+    "versionCode":  73289,
+    "versionName":  "2.16.2",
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.16.2/ETHITH-Messenger.apk",
     "downloadUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger.apk",
     "sizeBytes":  53004058,
     "mandatory":  false,
-    "changelog":  "v2.16.1: Barcha 6 ta ilova ikonkalari oq/qora fonsiz 100% shaffof PNG/vektor emblema qilindi.",
+    "changelog":  "v2.16.2: 1 bosishda animatsiyali emoji status, Premium Yulduz, Chill Flame / Vice Cream (qo\u0027shimcha oynasiz) va barcha ekranlarda jonli sinxron.",
     "iosVersionName":  "2.13.0",
     "iosUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger-iOS.ipa",
-    "sha256":  "c94502ed37767d691cf1943b76be137efafff2b6a9c493a5c7568e2de6202582"
+    "sha256":  "7ed6b0a455f53c37e48befae5d4c741c735bda345b8362dc2939dd6e8feb5b7a"
 }

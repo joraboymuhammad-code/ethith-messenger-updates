@@ -1,7 +1,7 @@
 {
     "versionCode":  73279,
     "versionName":  "2.16.1",
-    "apkUrl":  null,
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.16.1/ETHITH-Messenger.apk",
     "downloadUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger.apk",
     "sizeBytes":  53004058,
     "mandatory":  false,

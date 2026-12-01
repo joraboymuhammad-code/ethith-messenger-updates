@@ -1,10 +1,10 @@
 {
-    "size":  53039580,
-    "version":  "2.20.0",
+    "size":  53043085,
+    "version":  "2.21.0",
     "forceUpdate":  false,
-    "versionCode":  73349,
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.20.0/ETHITH-Messenger.apk",
-    "updatedAt":  "2026-12-01T16:10:13Z",
-    "changelog":  "Tezkor javoblar (Ghost Mode/o\u0027z akkauntingizda yuborilmaydi, boshqa akkauntga o\u0027tganda yoki ilovadan chiqqanda qaytadan ketma-ket ishlaydi), / Premium so\u0027rovi olib tashlandi, tiniq ETHITH Biznes ikonkasi, barcha stiker va emojilar animatsiyasi bilan GitHub bulutda sinxronizatsiya va 100% qulf + biznes + sozlamalar zaxira/tiklash!",
-    "sha256":  "7c573cfefbb3e1b0d0d475ef4bac5ecba99369b11378979dac70d702fc245238"
+    "versionCode":  73359,
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.21.0/ETHITH-Messenger.apk",
+    "updatedAt":  "2026-12-01T17:12:26Z",
+    "changelog":  "Tezkor javoblar fon rejimi/oddiy Telegram/boshqa akkaunt va oflayn paytda ham MTProto tarmog\u0027ini darhol uyg\u0027otib avtomatik yuboradi; Premium stikerlar oddiy Telegramga faqat nuqta (.) bo\u0027lib, ikkala ETHITH tomoniga esa 0ms da ETHITH Server orqali to\u0027liq animatsiya va effekt bilan boradi!",
+    "sha256":  "83ae5dd3ab7e51dd3aec0d4882419fb294b5a74877c69a7251d0e85fc8df7565"
 }

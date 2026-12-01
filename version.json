@@ -1,10 +1,10 @@
 {
-    "size":  53035675,
-    "version":  "2.19.0",
+    "size":  53039580,
+    "version":  "2.20.0",
     "forceUpdate":  false,
-    "versionCode":  73339,
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.19.0/ETHITH-Messenger.apk",
-    "updatedAt":  "2026-12-01T13:14:43Z",
-    "changelog":  "Real-time jonli xarita (Xarita/Sun\u0027iy yo\u0027ldosh/Gibrid), hashamatli 3D ETHITH Biznes emblemasi va profil biznes kartochkalari, kalit so\u0027zsiz oflayn ketma-ket Tezkor javoblar hamda ikkala tomonda abadiy ishlaydigan Premium emoji, stiker va xabar effektlari!",
-    "sha256":  "0092a7f8e430e65d94f83305ad0640368d89c6707b2249c66dba08fd472da38f"
+    "versionCode":  73349,
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.20.0/ETHITH-Messenger.apk",
+    "updatedAt":  "2026-12-01T16:10:13Z",
+    "changelog":  "Tezkor javoblar (Ghost Mode/o\u0027z akkauntingizda yuborilmaydi, boshqa akkauntga o\u0027tganda yoki ilovadan chiqqanda qaytadan ketma-ket ishlaydi), / Premium so\u0027rovi olib tashlandi, tiniq ETHITH Biznes ikonkasi, barcha stiker va emojilar animatsiyasi bilan GitHub bulutda sinxronizatsiya va 100% qulf + biznes + sozlamalar zaxira/tiklash!",
+    "sha256":  "7c573cfefbb3e1b0d0d475ef4bac5ecba99369b11378979dac70d702fc245238"
 }

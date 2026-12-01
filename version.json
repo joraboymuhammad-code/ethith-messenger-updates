@@ -1,12 +1,12 @@
 {
-    "versionCode":  73319,
-    "versionName":  "2.18.1",
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.18.1/ETHITH-Messenger.apk",
+    "versionCode":  73329,
+    "versionName":  "2.18.2",
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.18.2/ETHITH-Messenger.apk",
     "downloadUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger.apk",
     "sizeBytes":  53004058,
     "mandatory":  false,
-    "changelog":  "v2.18.1: Open-Source Groq Whisper Large v3 (~300ms) + 16kHz WAV DSP va so\u0027zma-so\u0027z aniq STT.",
+    "changelog":  "v2.18.2: O\u0027zbek, Rus va Ingliz ovozli xabarlari uchun ~1.5s 99% aniq STT (yapon/xitoy xatolari butunlay yo\u0027qotildi).",
     "iosVersionName":  "2.13.0",
     "iosUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger-iOS.ipa",
-    "sha256":  "79a3dd7d572a1dafa7bc6a1a687821f9d54265a534da894297eb199db95c3a1f"
+    "sha256":  "8bfbd05b31bc0f09b0688f8d4b3ba9eeb41f8dec0ba147ae302328fd5608445f"
 }

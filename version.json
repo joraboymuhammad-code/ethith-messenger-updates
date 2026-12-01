@@ -1,12 +1,10 @@
 {
-    "versionCode":  73329,
-    "versionName":  "2.18.2",
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.18.2/ETHITH-Messenger.apk",
-    "downloadUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger.apk",
-    "sizeBytes":  53004058,
-    "mandatory":  false,
-    "changelog":  "v2.18.2: O\u0027zbek, Rus va Ingliz ovozli xabarlari uchun ~1.5s 99% aniq STT (yapon/xitoy xatolari butunlay yo\u0027qotildi).",
-    "iosVersionName":  "2.13.0",
-    "iosUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.13.0/ETHITH-Messenger-iOS.ipa",
-    "sha256":  "8bfbd05b31bc0f09b0688f8d4b3ba9eeb41f8dec0ba147ae302328fd5608445f"
+    "size":  53035675,
+    "version":  "2.19.0",
+    "forceUpdate":  false,
+    "versionCode":  73339,
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.19.0/ETHITH-Messenger.apk",
+    "updatedAt":  "2026-12-01T13:14:43Z",
+    "changelog":  "Real-time jonli xarita (Xarita/Sun\u0027iy yo\u0027ldosh/Gibrid), hashamatli 3D ETHITH Biznes emblemasi va profil biznes kartochkalari, kalit so\u0027zsiz oflayn ketma-ket Tezkor javoblar hamda ikkala tomonda abadiy ishlaydigan Premium emoji, stiker va xabar effektlari!",
+    "sha256":  "0092a7f8e430e65d94f83305ad0640368d89c6707b2249c66dba08fd472da38f"
 }

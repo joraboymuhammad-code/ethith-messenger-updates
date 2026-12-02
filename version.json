@@ -1,10 +1,10 @@
 {
-    "size":  53043085,
-    "version":  "2.21.0",
+    "size":  53044215,
+    "version":  "2.21.1",
     "forceUpdate":  false,
-    "versionCode":  73359,
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.21.0/ETHITH-Messenger.apk",
-    "updatedAt":  "2026-12-01T17:12:26Z",
-    "changelog":  "Tezkor javoblar fon rejimi/oddiy Telegram/boshqa akkaunt va oflayn paytda ham MTProto tarmog\u0027ini darhol uyg\u0027otib avtomatik yuboradi; Premium stikerlar oddiy Telegramga faqat nuqta (.) bo\u0027lib, ikkala ETHITH tomoniga esa 0ms da ETHITH Server orqali to\u0027liq animatsiya va effekt bilan boradi!",
-    "sha256":  "83ae5dd3ab7e51dd3aec0d4882419fb294b5a74877c69a7251d0e85fc8df7565"
+    "versionCode":  73369,
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.21.1/ETHITH-Messenger.apk",
+    "updatedAt":  "2026-12-02T14:48:50Z",
+    "changelog":  "Yuboruvchi (sender) chatida server tasdig\u0027idan keyin Premium stiker va emojilar oddiyga aylanib qolish xatosi tuzatildi — endi ikkala tomonda ham 100% birday Premium va to\u0027liq effekt bilan abadiy saqlanadi!",
+    "sha256":  "b9f46bcd73c4111f4698d165578726a68956d5b91f45707f0548ff77d994d94e"
 }

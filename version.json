@@ -1,10 +1,17 @@
 {
-    "size":  53044215,
-    "version":  "2.21.1",
+    "appName":  "ETHITH Messenger",
+    "ethithVersion":  "2.22.0",
+    "versionName":  "2.22.0 (TG 13.2.2)",
+    "versionCode":  73379,
+    "playVersionCode":  73371,
     "forceUpdate":  false,
-    "versionCode":  73369,
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.21.1/ETHITH-Messenger.apk",
-    "updatedAt":  "2026-12-02T14:48:50Z",
-    "changelog":  "Yuboruvchi (sender) chatida server tasdig\u0027idan keyin Premium stiker va emojilar oddiyga aylanib qolish xatosi tuzatildi — endi ikkala tomonda ham 100% birday Premium va to\u0027liq effekt bilan abadiy saqlanadi!",
-    "sha256":  "b9f46bcd73c4111f4698d165578726a68956d5b91f45707f0548ff77d994d94e"
+    "releaseDate":  "2026-12-02",
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.0/ETHITH-Messenger.apk",
+    "aabUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.0/ETHITH-Messenger-v2.22.0.aab",
+    "apkSizeBytes":  68083281,
+    "changelogUz":  [
+                        "Audio-to-Text (ovozni matnga o\u0027girish) to\u0027liq yangilandi — endi 1–2 soniyada ishlaydi, hech qachon qotmaydi",
+                        "100% Open-Source gibrid STT dvigateli (ilova hajmi og\u0027irlashmagan + o\u0027zimizning Faster-Whisper serveriga dinamik ulanish)",
+                        "O\u0027zbek, Rus va Ingliz tillari uchun qat\u0027iy til nazorati — yapon/xitoy/qozoq aralashishi butunlay yo\u0027q qilindi"
+                    ]
 }

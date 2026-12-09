@@ -1,17 +1,16 @@
 {
     "appName":  "ETHITH Messenger",
-    "ethithVersion":  "2.22.1",
-    "versionName":  "2.22.1 (TG 13.2.2)",
-    "versionCode":  73389,
-    "playVersionCode":  73381,
+    "ethithVersion":  "2.22.2",
+    "versionName":  "2.22.2 (TG 13.2.2)",
+    "versionCode":  73399,
+    "playVersionCode":  73391,
     "forceUpdate":  false,
-    "releaseDate":  "2026-12-06",
-    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.1/ETHITH-Messenger.apk",
-    "aabUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.1/ETHITH-Messenger-v2.22.1.aab",
-    "apkSizeBytes":  68085921,
+    "releaseDate":  "2026-12-09",
+    "apkUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.2/ETHITH-Messenger.apk",
+    "aabUrl":  "https://github.com/joraboymuhammad-code/ethith-messenger-updates/releases/download/v2.22.2/ETHITH-Messenger-v2.22.2.aab",
+    "apkSizeBytes":  68087397,
     "changelogUz":  [
-                        "YouTube videoni kattalashtirish tugmasi to\u0027liq tuzatildi — haqiqiy YouTube\u0027dagidek yonbosh (landscape) to\u0027liq ekranga aylanadi",
-                        "To\u0027liq ekranda yuqori va pastki tizim panellari yashiriladi, ekran o\u0027chib qolmaydi va Orqaga tugmasi bilan silliq chiqiladi",
-                        "Vertikal videolar/Shorts o\u0027z holicha, gorizontal videolar esa avtomatik yonbosh (chap/o\u0027ng) aylanadi"
+                        "Haqiqiy Google Maps xaritasi ulandi (Oddiy, Tungi, Sun\u0027iy yo\u0027ldosh va Gibrid — barcha joylashuvlar va biznes xaritasi real vaqtda ko\u0027rinadi)",
+                        "Audio va ovozli xabar qo\u0027yilganda ilovadan chiqib ketish (Android 14–16 MusicPlayerService crash) butunlay tuzatildi"
                     ]
 }

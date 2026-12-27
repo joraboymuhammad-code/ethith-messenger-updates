@@ -145,8 +145,13 @@ def base_ytdlp_args(player_client: Optional[str] = None) -> list[str]:
         "--socket-timeout", "25",
         "--geo-bypass",
     ]
+    js_rts = []
+    if shutil.which("deno"):
+        js_rts.append("deno")
     if shutil.which("node"):
-        args.extend(["--js-runtimes", "node"])
+        js_rts.append("node")
+    if js_rts:
+        args.extend(["--js-runtimes", ",".join(js_rts)])
     args.extend(["--remote-components", "ejs:github"])
     if player_client:
         args.extend(["--extractor-args", f"youtube:player_client={player_client}"])

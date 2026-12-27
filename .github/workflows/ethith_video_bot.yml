@@ -30,18 +30,37 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup Node.js 20 (YouTube JS challenge solver)
+      - name: Setup Deno (primary YouTube JS challenge solver for yt-dlp)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Setup Node.js 24 (supports --permission flag for yt-dlp)
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
-      - name: Install ffmpeg, aria2 & latest yt-dlp
+      - name: Install ffmpeg, aria2 & latest yt-dlp[default]
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg aria2
           python -m pip install -q --upgrade pip
           python -m pip install -q -r downloader-bot/requirements.txt
-          python -m pip install -q -U yt-dlp
+          python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs
+          deno --version
+          node --version
+          yt-dlp --version
+
+      - name: Verify YouTube Extraction Works (Self-Test)
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/yt_cookies.txt
+            chmod 600 /tmp/yt_cookies.txt
+            yt-dlp --no-warnings --js-runtimes deno,node --remote-components ejs:github --cookies /tmp/yt_cookies.txt -f "bv*+ba/b" --simulate --print "%(title)s | %(format_id)s | %(resolution)s" "https://youtu.be/_pfRVznuC0I" || echo "SELF_TEST_WARN"
+            rm -f /tmp/yt_cookies.txt
+          fi
 
       - name: Start Local Telegram Bot API (2 GB limit)
         env:
@@ -83,9 +102,6 @@ jobs:
             printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/yt_cookies.txt
             chmod 600 /tmp/yt_cookies.txt
             export COOKIES_FILE="/tmp/yt_cookies.txt"
-            echo "YOUTUBE_COOKIES loaded"
-          else
-            echo "WARNING: YOUTUBE_COOKIES secret not set — YouTube may block datacenter IPs."
           fi
           if [ "${USE_LOCAL_BOT_API:-0}" = "1" ]; then
             export TELEGRAM_API_BASE_URL="http://127.0.0.1:8081/bot"

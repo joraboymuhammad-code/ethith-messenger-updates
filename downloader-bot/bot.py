@@ -147,6 +147,7 @@ def base_ytdlp_args(player_client: Optional[str] = None) -> list[str]:
     ]
     if shutil.which("node"):
         args.extend(["--js-runtimes", "node"])
+    args.extend(["--remote-components", "ejs:github"])
     if player_client:
         args.extend(["--extractor-args", f"youtube:player_client={player_client}"])
     if FFMPEG_BIN:

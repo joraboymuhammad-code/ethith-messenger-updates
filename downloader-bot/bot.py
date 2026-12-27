@@ -157,11 +157,8 @@ def base_ytdlp_args(player_client: Optional[str] = None) -> list[str]:
         args.extend(["--extractor-args", f"youtube:player_client={player_client}"])
     if FFMPEG_BIN:
         args.extend(["--ffmpeg-location", FFMPEG_BIN])
-    if shutil.which("aria2c"):
-        args.extend([
-            "--downloader", "aria2c",
-            "--downloader-args", "aria2c:-x 8 -s 8 -k 1M --file-allocation=none",
-        ])
+    # NOTE: Do NOT delegate to aria2c — YouTube throttles/stalls aria2c to ~700 KiB/s and hides progress lines.
+    # Native yt-dlp downloader runs at ~41 MiB/s with live [download] XX% progress updates!
     if COOKIES_FILE and Path(COOKIES_FILE).is_file():
         args.extend(["--cookies", COOKIES_FILE])
     return args

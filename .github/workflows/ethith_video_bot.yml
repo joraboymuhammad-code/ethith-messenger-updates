@@ -1,0 +1,101 @@
+name: ETHITH Video Bot 24/7 Cloud Service
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'downloader-bot/**'
+      - '.github/workflows/ethith_video_bot.yml'
+  schedule:
+    - cron: '0 */5 * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ethith-video-bot-cloud
+  cancel-in-progress: false
+
+jobs:
+  run-video-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js 20 (for yt-dlp YouTube JS challenge solver)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ffmpeg, aria2 & latest yt-dlp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg aria2
+          python -m pip install -q --upgrade pip
+          python -m pip install -q -r downloader-bot/requirements.txt
+          python -m pip install -q -U yt-dlp
+
+      - name: Start Local Telegram Bot API (2 GB limit)
+        env:
+          BOT_TOKEN: ${{ secrets.ETHITH_VIDEO_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          mkdir -p /tmp/bot_api_data /tmp/shared_media
+          chmod 777 /tmp/bot_api_data /tmp/shared_media
+          if [ -n "$TELEGRAM_API_ID" ] && [ -n "$TELEGRAM_API_HASH" ]; then
+            echo "Logging out from cloud Bot API (1-time handoff to 2GB local mode)..."
+            curl -sf "https://api.telegram.org/bot${BOT_TOKEN}/logOut" || true
+            docker run -d --name tg-bot-api \
+              -p 127.0.0.1:8081:8081 \
+              -e TELEGRAM_API_ID="$TELEGRAM_API_ID" \
+              -e TELEGRAM_API_HASH="$TELEGRAM_API_HASH" \
+              -e TELEGRAM_LOCAL=true \
+              -v /tmp/bot_api_data:/var/lib/telegram-bot-api \
+              -v /tmp/shared_media:/shared_media \
+              aiogram/telegram-bot-api:latest
+            for i in $(seq 1 30); do
+              if curl -sf "http://127.0.0.1:8081/bot${BOT_TOKEN}/getMe" | grep -q '"ok":true'; then
+                echo "LOCAL_BOT_API_READY=true"
+                echo "USE_LOCAL_BOT_API=1" >> $GITHUB_ENV
+                break
+              fi
+              sleep 1
+            done
+          fi
+
+      - name: Run @ETHITHvideoBot (24/7 Cloud)
+        env:
+          BOT_TOKEN: ${{ secrets.ETHITH_VIDEO_BOT_TOKEN }}
+          CONCURRENT_FRAGMENTS: '16'
+          SHARED_TEMP_ROOT: '/tmp/shared_media'
+        run: |
+          if [ "${USE_LOCAL_BOT_API:-0}" = "1" ]; then
+            echo "Starting @ETHITHvideoBot in 2GB (1990 MB) LOCAL BOT API mode..."
+            export TELEGRAM_API_BASE_URL="http://127.0.0.1:8081/bot"
+            export MAX_UPLOAD_MB="1990"
+          else
+            echo "Starting @ETHITHvideoBot in standard 49 MB + auto-split mode..."
+            export MAX_UPLOAD_MB="49"
+          fi
+          timeout 19000 python downloader-bot/bot.py || true
+
+      - name: Re-dispatch next 24/7 cycle seamlessly
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: token ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${REPO}/actions/workflows/ethith_video_bot.yml/dispatches" \
+            -d '{"ref":"main"}' || true

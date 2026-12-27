@@ -1,0 +1,33 @@
+name: Diag YT
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg aria2
+          python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs
+          deno --version
+          node --version
+          yt-dlp --version
+      - name: Test YouTube download speed & errors
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/ck.txt
+          chmod 600 /tmp/ck.txt
+          echo "=== TEST 1: DEFAULT (deno,node + ejs:github + cookies, NO aria2c) ==="
+          time timeout 40 yt-dlp --newline --no-warnings --js-runtimes deno,node --remote-components ejs:github --cookies /tmp/ck.txt -f "bestaudio/best" -x --audio-format mp3 -o "/tmp/t1.%(ext)s" "https://youtu.be/ol4jrc4lnVk" 2>&1 || echo "T1_EXIT=$?"
+          ls -lh /tmp/t1.* 2>/dev/null || true
+          echo "=== TEST 2: DEFAULT (WITH aria2c) ==="
+          time timeout 30 yt-dlp --newline --no-warnings --js-runtimes deno,node --remote-components ejs:github --cookies /tmp/ck.txt --downloader aria2c --downloader-args "aria2c:-x 8 -s 8 -k 1M" -f "bestaudio/best" -o "/tmp/t2.%(ext)s" "https://youtu.be/ol4jrc4lnVk" 2>&1 || echo "T2_EXIT=$?"
+          ls -lh /tmp/t2.* 2>/dev/null || true
+          rm -f /tmp/ck.txt

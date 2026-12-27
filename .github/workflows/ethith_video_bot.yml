@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup Node.js 20 (for yt-dlp YouTube JS challenge solver)
+      - name: Setup Node.js 20 (YouTube JS challenge solver)
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -52,7 +52,7 @@ jobs:
           mkdir -p /tmp/bot_api_data /tmp/shared_media
           chmod 777 /tmp/bot_api_data /tmp/shared_media
           if [ -n "$TELEGRAM_API_ID" ] && [ -n "$TELEGRAM_API_HASH" ]; then
-            echo "Logging out from cloud Bot API (1-time handoff to 2GB local mode)..."
+            docker pull -q aiogram/telegram-bot-api:latest || true
             curl -sf "https://api.telegram.org/bot${BOT_TOKEN}/logOut" || true
             docker run -d --name tg-bot-api \
               -p 127.0.0.1:8081:8081 \
@@ -61,8 +61,8 @@ jobs:
               -e TELEGRAM_LOCAL=true \
               -v /tmp/bot_api_data:/var/lib/telegram-bot-api \
               -v /tmp/shared_media:/shared_media \
-              aiogram/telegram-bot-api:latest
-            for i in $(seq 1 30); do
+              aiogram/telegram-bot-api:latest || true
+            for i in $(seq 1 45); do
               if curl -sf "http://127.0.0.1:8081/bot${BOT_TOKEN}/getMe" | grep -q '"ok":true'; then
                 echo "LOCAL_BOT_API_READY=true"
                 echo "USE_LOCAL_BOT_API=1" >> $GITHUB_ENV
@@ -75,18 +75,26 @@ jobs:
       - name: Run @ETHITHvideoBot (24/7 Cloud)
         env:
           BOT_TOKEN: ${{ secrets.ETHITH_VIDEO_BOT_TOKEN }}
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           CONCURRENT_FRAGMENTS: '16'
           SHARED_TEMP_ROOT: '/tmp/shared_media'
         run: |
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/yt_cookies.txt
+            chmod 600 /tmp/yt_cookies.txt
+            export COOKIES_FILE="/tmp/yt_cookies.txt"
+            echo "YOUTUBE_COOKIES loaded"
+          else
+            echo "WARNING: YOUTUBE_COOKIES secret not set — YouTube may block datacenter IPs."
+          fi
           if [ "${USE_LOCAL_BOT_API:-0}" = "1" ]; then
-            echo "Starting @ETHITHvideoBot in 2GB (1990 MB) LOCAL BOT API mode..."
             export TELEGRAM_API_BASE_URL="http://127.0.0.1:8081/bot"
             export MAX_UPLOAD_MB="1990"
           else
-            echo "Starting @ETHITHvideoBot in standard 49 MB + auto-split mode..."
             export MAX_UPLOAD_MB="49"
           fi
           timeout 19000 python downloader-bot/bot.py || true
+          rm -f /tmp/yt_cookies.txt
 
       - name: Re-dispatch next 24/7 cycle seamlessly
         if: always()

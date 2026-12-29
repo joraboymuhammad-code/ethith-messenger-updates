@@ -133,7 +133,7 @@ def render_bar(percent: float, width: int = 12) -> str:
     return "█" * filled + "░" * (width - filled)
 
 
-def base_ytdlp_args(player_client: Optional[str] = None) -> list[str]:
+def base_ytdlp_args(player_client: Optional[str] = None, use_cookies: bool = True) -> list[str]:
     args = resolve_ytdlp_cmd() + [
         "--no-playlist",
         "--no-warnings",
@@ -159,13 +159,36 @@ def base_ytdlp_args(player_client: Optional[str] = None) -> list[str]:
         args.extend(["--ffmpeg-location", FFMPEG_BIN])
     # NOTE: Do NOT delegate to aria2c — YouTube throttles/stalls aria2c to ~700 KiB/s and hides progress lines.
     # Native yt-dlp downloader runs at ~41 MiB/s with live [download] XX% progress updates!
-    if COOKIES_FILE and Path(COOKIES_FILE).is_file():
+    if use_cookies and COOKIES_FILE and Path(COOKIES_FILE).is_file():
         args.extend(["--cookies", COOKIES_FILE])
     return args
 
 
-# Default auto (uses Node JS challenge solver -> tv samsung / visionos!) FIRST, then fallbacks.
-YOUTUBE_CLIENT_FALLBACKS = [None, "tv_samsung", "ios", "mweb", "android"]
+# Each attempt is (player_client, use_cookies):
+# First try authenticated + bgutil PO token, then fallback to cookie-free + bgutil PO token
+# so rotated/expired cookies never poison cookie-free clients when an unblocked IP is active.
+YOUTUBE_STRATEGIES = [
+    (None, True),
+    ("mweb", True),
+    ("tv_samsung", True),
+    (None, False),
+    ("mweb", False),
+    ("android_vr", False),
+    ("ios", False),
+]
+
+
+def format_friendly_error(raw_err: str) -> str:
+    low = (raw_err or "").lower()
+    if "sign in to confirm" in low or "not a bot" in low:
+        return (
+            "YouTube server tekshiruvi (bot-check) chiqdi — YouTube cookie muddati tugagan.\n"
+            "Instagram va TikTok havolalari 100% ishlayapti.\n"
+            "Admin YouTube cookie'ni Incognito orqali yangilagach, YouTube ham darhol ochiladi!"
+        )
+    if "private video" in low or "unavailable" in low:
+        return "Bu video yopiq (private) yoki o‘chirib tashlangan."
+    return (raw_err or "Yuklab bo‘lmadi.")[:220]
 
 
 async def safe_edit_text(msg, text: str, parse_mode: str = "HTML") -> None:
@@ -291,10 +314,12 @@ async def download_video(url: str, out_dir: Path, max_height: int, status_msg) -
     else:
         fmt = f"b[height<={max_height}][ext=mp4]/b[ext=mp4]/b[height<={max_height}]/best"
 
-    clients = YOUTUBE_CLIENT_FALLBACKS if detect_platform(url) == "youtube" else [None]
+    strategies = YOUTUBE_STRATEGIES if detect_platform(url) == "youtube" else [(None, True)]
     last_err = "Yuklab bo'lmadi."
 
-    for attempt, client in enumerate(clients):
+    for attempt, (client, use_cookies) in enumerate(strategies):
+        if use_cookies and not (COOKIES_FILE and Path(COOKIES_FILE).is_file()) and detect_platform(url) == "youtube":
+            continue
         # Clean partial files before retry
         for leftover in out_dir.glob("*"):
             if leftover.is_file():
@@ -303,12 +328,12 @@ async def download_video(url: str, out_dir: Path, max_height: int, status_msg) -
                 except Exception:
                     pass
 
-        cmd = base_ytdlp_args(player_client=client) + ["-f", fmt, "-o", out_tmpl]
+        cmd = base_ytdlp_args(player_client=client, use_cookies=use_cookies) + ["-f", fmt, "-o", out_tmpl]
         if FFMPEG_BIN:
             cmd.extend(["--merge-output-format", "mp4"])
         cmd.append(url)
 
-        label = f"Video yuklanmoqda ({max_height}p)..." if attempt == 0 else f"Qayta urinilmoqda ({client or 'standart'})..."
+        label = f"Video yuklanmoqda ({max_height}p)..." if attempt == 0 else f"Qayta urinilmoqda ({client or 'avto'})..."
         code, _, err = await run_cmd_with_progress(
             cmd,
             status_msg=status_msg,
@@ -326,18 +351,20 @@ async def download_video(url: str, out_dir: Path, max_height: int, status_msg) -
             return files[0], ""
         last_err = err.strip().splitlines()[-1] if err.strip() else last_err
         # Retry automatically on YouTube 403 / SABR / client restrictions
-        if not any(k in err for k in ("403", "Forbidden", "Sign in", "bot", "Signature", "n challenge", "Requested format")):
+        if not any(k in err for k in ("403", "Forbidden", "Sign in", "bot", "Signature", "n challenge", "Requested format", "Failed to extract")):
             break
 
-    return None, last_err[:220]
+    return None, format_friendly_error(last_err)
 
 
 async def download_audio(url: str, out_dir: Path, audio_format: str, status_msg) -> Tuple[Optional[Path], str]:
     out_tmpl = str(out_dir / "%(title).60s.%(ext)s")
-    clients = YOUTUBE_CLIENT_FALLBACKS if detect_platform(url) == "youtube" else [None]
+    strategies = YOUTUBE_STRATEGIES if detect_platform(url) == "youtube" else [(None, True)]
     last_err = "Audio ajratib bo'lmadi."
 
-    for attempt, client in enumerate(clients):
+    for attempt, (client, use_cookies) in enumerate(strategies):
+        if use_cookies and not (COOKIES_FILE and Path(COOKIES_FILE).is_file()) and detect_platform(url) == "youtube":
+            continue
         for leftover in out_dir.glob("*"):
             if leftover.is_file():
                 try:
@@ -346,11 +373,11 @@ async def download_audio(url: str, out_dir: Path, audio_format: str, status_msg)
                     pass
 
         if not FFMPEG_BIN:
-            cmd = base_ytdlp_args(player_client=client) + ["-f", "bestaudio[ext=m4a]/bestaudio/best", "-o", out_tmpl, url]
+            cmd = base_ytdlp_args(player_client=client, use_cookies=use_cookies) + ["-f", "bestaudio[ext=m4a]/bestaudio/best", "-o", out_tmpl, url]
             label = "Audio yuklanmoqda..."
             ext = "*"
         elif audio_format == "wav":
-            cmd = base_ytdlp_args(player_client=client) + [
+            cmd = base_ytdlp_args(player_client=client, use_cookies=use_cookies) + [
                 "-f", "bestaudio/best",
                 "-x",
                 "--audio-format", "wav",
@@ -361,7 +388,7 @@ async def download_audio(url: str, out_dir: Path, audio_format: str, status_msg)
             label = "Audio WAV tayyorlanmoqda..."
             ext = "wav"
         else:
-            cmd = base_ytdlp_args(player_client=client) + [
+            cmd = base_ytdlp_args(player_client=client, use_cookies=use_cookies) + [
                 "-f", "bestaudio/best",
                 "-x",
                 "--audio-format", "mp3",
@@ -373,7 +400,7 @@ async def download_audio(url: str, out_dir: Path, audio_format: str, status_msg)
             ext = "mp3"
 
         if attempt > 0:
-            label = f"Qayta urinilmoqda ({client or 'standart'})..."
+            label = f"Qayta urinilmoqda ({client or 'avto'})..."
         code, _, err = await run_cmd_with_progress(cmd, status_msg, label, timeout=300)
         if ext == "*":
             files = sorted(
@@ -386,10 +413,10 @@ async def download_audio(url: str, out_dir: Path, audio_format: str, status_msg)
         if code == 0 and files:
             return files[0], ""
         last_err = err.strip().splitlines()[-1] if err.strip() else last_err
-        if not any(k in err for k in ("403", "Forbidden", "Sign in", "bot", "Signature", "n challenge", "Requested format")):
+        if not any(k in err for k in ("403", "Forbidden", "Sign in", "bot", "Signature", "n challenge", "Requested format", "Failed to extract")):
             break
 
-    return None, last_err[:220]
+    return None, format_friendly_error(last_err)
 
 
 async def compress_mp4_to_fit(src: Path, out_dir: Path, target_mb: int) -> Optional[Path]:

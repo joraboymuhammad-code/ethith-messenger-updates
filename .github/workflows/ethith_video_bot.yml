@@ -40,13 +40,25 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install ffmpeg, aria2 & latest yt-dlp[default]
+      - name: Start bgutil YouTube PO Token Server (port 4416)
+        run: |
+          docker pull -q brainicism/bgutil-ytdlp-pot-provider:latest || true
+          docker run -d --name bgutil-pot --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider:latest || true
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:4416/ping | grep -q "server_uptime"; then
+              echo "BGUTIL_POT_READY=true"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Install ffmpeg & latest yt-dlp[default] + bgutil plugin
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg aria2
+          sudo apt-get install -y -qq ffmpeg
           python -m pip install -q --upgrade pip
           python -m pip install -q -r downloader-bot/requirements.txt
-          python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs
+          python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs bgutil-ytdlp-pot-provider
           deno --version
           node --version
           yt-dlp --version
@@ -58,7 +70,7 @@ jobs:
           if [ -n "$YOUTUBE_COOKIES" ]; then
             printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/yt_cookies.txt
             chmod 600 /tmp/yt_cookies.txt
-            yt-dlp --no-warnings --js-runtimes deno,node --remote-components ejs:github --cookies /tmp/yt_cookies.txt -f "bv*+ba/b" --simulate --print "%(title)s | %(format_id)s | %(resolution)s" "https://youtu.be/_pfRVznuC0I" || echo "SELF_TEST_WARN"
+            yt-dlp --no-warnings --js-runtimes deno,node --remote-components ejs:github --cookies /tmp/yt_cookies.txt -f "bv*+ba/b" --simulate --print "%(title)s | %(format_id)s | %(resolution)s" "https://youtu.be/_pfRVznuC0I" || echo "SELF_TEST_WARN_COOKIES"
             rm -f /tmp/yt_cookies.txt
           fi
 

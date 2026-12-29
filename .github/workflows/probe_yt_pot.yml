@@ -1,5 +1,8 @@
-name: Probe YouTube PO Token & Fallbacks
+name: Probe YouTube PO Token
 on:
+  push:
+    paths:
+      - '.github/workflows/probe_yt_pot.yml'
   workflow_dispatch:
 jobs:
   probe:
@@ -12,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Start bgutil PO token server & install tools
+      - name: Start bgutil PO token server and install tools
         run: |
           docker run -d --name bgutil-pot --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider:latest
           python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs bgutil-ytdlp-pot-provider pytubefix requests
@@ -24,13 +27,13 @@ jobs:
             sleep 1
           done
           curl -s http://127.0.0.1:4416/ping || true
-      - name: Test methods on BDFed_qcgA0
+      - name: Test YouTube extraction on BDFed_qcgA0
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: |
           URL="https://youtu.be/BDFed_qcgA0"
           echo "=== 1. NO COOKIES + BGUTIL (default) ==="
-          yt-dlp -v --no-warnings --js-runtimes deno --remote-components ejs:github --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 12 || true
+          yt-dlp -v --no-warnings --js-runtimes deno --remote-components ejs:github --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 15 || true
           echo "=== 2. NO COOKIES + BGUTIL (mweb) ==="
           yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --extractor-args "youtube:player_client=mweb" --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
           echo "=== 3. NO COOKIES + BGUTIL (android_vr) ==="
@@ -46,30 +49,6 @@ jobs:
             rm -f /tmp/c.txt
           fi
           echo "=== 7. PYTUBEFIX ==="
-          python -c "
-from pytubefix import YouTube
-for c in ['ANDROID_VR', 'TV', 'WEB', 'IOS', 'WEB_EMBED']:
-    try:
-        yt = YouTube('https://youtu.be/BDFed_qcgA0', client=c)
-        st = yt.streams.get_highest_resolution()
-        print('PYTUBEFIX OK', c, yt.title[:40], st.resolution if st else None)
-    except Exception as e:
-        print('PYTUBEFIX FAIL', c, str(e)[:120])
-" || true
-          echo "=== 8. PIPED / INVIDIOUS / COBALT ==="
-          python -c "
-import requests
-vid = 'BDFed_qcgA0'
-for url in [
-    f'https://api.piped.private.coffee/streams/{vid}',
-    f'https://pipedapi.kavin.rocks/streams/{vid}',
-    f'https://inv.nadeko.net/api/v1/videos/{vid}',
-    f'https://yewtu.be/api/v1/videos/{vid}',
-    f'https://invidious.nerdvpn.de/api/v1/videos/{vid}',
-]:
-    try:
-        r = requests.get(url, timeout=8, headers={'User-Agent': 'Mozilla/5.0'})
-        print(url, r.status_code, r.text[:140].replace('\n',' '))
-    except Exception as e:
-        print(url, 'ERR', str(e)[:100])
-" || true
+          python -c "from pytubefix import YouTube; [print(c, (lambda: (YouTube('https://youtu.be/BDFed_qcgA0', client=c).title[:35]))()) for c in ['ANDROID_VR','TV','WEB','IOS']]" 2>&1 || true
+          echo "=== 8. PIPED / INVIDIOUS ==="
+          python -c "import requests; [print(u, requests.get(u, timeout=8, headers={'User-Agent':'Mozilla/5.0'}).status_code) for u in ['https://api.piped.private.coffee/streams/BDFed_qcgA0','https://inv.nadeko.net/api/v1/videos/BDFed_qcgA0','https://yewtu.be/api/v1/videos/BDFed_qcgA0']]" 2>&1 || true

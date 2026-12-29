@@ -1,0 +1,75 @@
+name: Probe YouTube PO Token & Fallbacks
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start bgutil PO token server & install tools
+        run: |
+          docker run -d --name bgutil-pot --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider:latest
+          python -m pip install -q -U "yt-dlp[default]" yt-dlp-ejs bgutil-ytdlp-pot-provider pytubefix requests
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:4416/ping | grep -q "server_uptime"; then
+              echo "BGUTIL_READY=true"
+              break
+            fi
+            sleep 1
+          done
+          curl -s http://127.0.0.1:4416/ping || true
+      - name: Test methods on BDFed_qcgA0
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          URL="https://youtu.be/BDFed_qcgA0"
+          echo "=== 1. NO COOKIES + BGUTIL (default) ==="
+          yt-dlp -v --no-warnings --js-runtimes deno --remote-components ejs:github --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 12 || true
+          echo "=== 2. NO COOKIES + BGUTIL (mweb) ==="
+          yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --extractor-args "youtube:player_client=mweb" --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
+          echo "=== 3. NO COOKIES + BGUTIL (android_vr) ==="
+          yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --extractor-args "youtube:player_client=android_vr" --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
+          echo "=== 4. NO COOKIES + BGUTIL (tv_simply) ==="
+          yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --extractor-args "youtube:player_client=tv_simply" --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
+          echo "=== 5. NO COOKIES + BGUTIL (web_embedded) ==="
+          yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --extractor-args "youtube:player_client=web_embedded" --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
+          echo "=== 6. WITH COOKIES + BGUTIL (default) ==="
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            printf '%s\n' "$YOUTUBE_COOKIES" > /tmp/c.txt
+            yt-dlp --no-warnings --js-runtimes deno --remote-components ejs:github --cookies /tmp/c.txt --simulate --print "%(title)s | %(format_id)s" "$URL" 2>&1 | tail -n 8 || true
+            rm -f /tmp/c.txt
+          fi
+          echo "=== 7. PYTUBEFIX ==="
+          python -c "
+from pytubefix import YouTube
+for c in ['ANDROID_VR', 'TV', 'WEB', 'IOS', 'WEB_EMBED']:
+    try:
+        yt = YouTube('https://youtu.be/BDFed_qcgA0', client=c)
+        st = yt.streams.get_highest_resolution()
+        print('PYTUBEFIX OK', c, yt.title[:40], st.resolution if st else None)
+    except Exception as e:
+        print('PYTUBEFIX FAIL', c, str(e)[:120])
+" || true
+          echo "=== 8. PIPED / INVIDIOUS / COBALT ==="
+          python -c "
+import requests
+vid = 'BDFed_qcgA0'
+for url in [
+    f'https://api.piped.private.coffee/streams/{vid}',
+    f'https://pipedapi.kavin.rocks/streams/{vid}',
+    f'https://inv.nadeko.net/api/v1/videos/{vid}',
+    f'https://yewtu.be/api/v1/videos/{vid}',
+    f'https://invidious.nerdvpn.de/api/v1/videos/{vid}',
+]:
+    try:
+        r = requests.get(url, timeout=8, headers={'User-Agent': 'Mozilla/5.0'})
+        print(url, r.status_code, r.text[:140].replace('\n',' '))
+    except Exception as e:
+        print(url, 'ERR', str(e)[:100])
+" || true
